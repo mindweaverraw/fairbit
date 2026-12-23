@@ -13,6 +13,7 @@
 #ifndef BITCOIN_COMMON_TYPES_H
 #define BITCOIN_COMMON_TYPES_H
 
+#include <consensus/amount.h>
 #include <optional>
 
 namespace common {
@@ -48,6 +49,12 @@ struct PSBTFillOptions {
      * Whether to fill in bip32 derivation information if available.
      */
     bool bip32_derivs{true};
+
+    /**
+     * Maximum monetary value accepted by the selected chain when signing.
+     * Defaults to Bitcoin's limit for legacy/offline callers.
+     */
+    CAmount max_money{MAX_MONEY};
 };
 
 } // namespace common

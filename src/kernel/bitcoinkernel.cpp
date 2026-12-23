@@ -856,6 +856,12 @@ btck_ChainParameters* btck_chain_parameters_create(const btck_ChainType chain_ty
     case btck_ChainType_REGTEST: {
         return btck_ChainParameters::ref(const_cast<CChainParams*>(CChainParams::RegTest().release()));
     }
+    case btck_ChainType_FAIRBIT_TESTNET: {
+        return btck_ChainParameters::ref(const_cast<CChainParams*>(CChainParams::FairbitTestNet().release()));
+    }
+    case btck_ChainType_FAIRBIT_REGTEST: {
+        return btck_ChainParameters::ref(const_cast<CChainParams*>(CChainParams::FairbitRegTest().release()));
+    }
     }
     assert(false);
 }
@@ -1547,7 +1553,17 @@ int btck_transaction_check(const btck_Transaction* tx, btck_TxValidationState* v
 {
     auto& state = btck_TxValidationState::get(validation_state);
     state = TxValidationState{};
-    const bool ok = CheckTransaction(*btck_Transaction::get(tx), state);
+    // Legacy compatibility entry point: applies Bitcoin monetary rules.
+    const bool ok = CheckTransaction(*btck_Transaction::get(tx), state, Consensus::BitcoinMonetaryRules());
+    return ok ? 1 : 0;
+}
+
+int btck_transaction_check_with_consensus_params(const btck_Transaction* tx, const btck_ConsensusParams* consensus_params, btck_TxValidationState* validation_state)
+{
+    auto& state = btck_TxValidationState::get(validation_state);
+    state = TxValidationState{};
+    const auto& params = btck_ConsensusParams::get(consensus_params);
+    const bool ok = CheckTransaction(*btck_Transaction::get(tx), state, params.GetMonetaryRules());
     return ok ? 1 : 0;
 }
 

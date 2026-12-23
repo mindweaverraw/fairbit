@@ -546,6 +546,8 @@ typedef uint8_t btck_ChainType;
 #define btck_ChainType_TESTNET_4 ((btck_ChainType)(2))
 #define btck_ChainType_SIGNET ((btck_ChainType)(3))
 #define btck_ChainType_REGTEST ((btck_ChainType)(4))
+#define btck_ChainType_FAIRBIT_TESTNET ((btck_ChainType)(5))
+#define btck_ChainType_FAIRBIT_REGTEST ((btck_ChainType)(6))
 
 /** @name TxValidationState
  *  Introspection for transaction validation state.
@@ -701,6 +703,30 @@ BITCOINKERNEL_API const btck_Txid* btck_transaction_get_txid(
 BITCOINKERNEL_API int btck_transaction_check(
     const btck_Transaction* tx,
     btck_TxValidationState* validation_state) BITCOINKERNEL_ARG_NONNULL(1, 2);
+
+/**
+ * @brief Run context-free consensus validation on a btck_Transaction using
+ * the monetary rules of the supplied consensus parameters.
+ *
+ * Performs basic structural consensus checks (consensus/tx_check::CheckTransaction)
+ * without requiring blockchain state. FAIRBIT consumers must use this function
+ * with FAIRBIT consensus parameters instead of btck_transaction_check.
+ *
+ * @param[in]  tx               Non-null, the transaction to validate.
+ * @param[in]  consensus_params Non-null, consensus parameters for the chain.
+ * @param[out] validation_state Non-null, previously created with
+ *                              btck_tx_validation_state_create.
+ *                              Overwritten in-place with the validation
+ *                              result.
+ * @return                      1 if valid, 0 if invalid.
+ * @note                        Only btck_TxValidationResult_UNSET and
+ *                              btck_TxValidationResult_CONSENSUS are
+ *                              reachable via this function.
+ */
+BITCOINKERNEL_API int btck_transaction_check_with_consensus_params(
+    const btck_Transaction* tx,
+    const btck_ConsensusParams* consensus_params,
+    btck_TxValidationState* validation_state) BITCOINKERNEL_ARG_NONNULL(1, 2, 3);
 
 /**
  * Destroy the transaction.

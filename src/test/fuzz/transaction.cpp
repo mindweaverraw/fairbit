@@ -54,7 +54,7 @@ FUZZ_TARGET(transaction, .init = initialize_transaction)
 
     {
         TxValidationState state_with_dupe_check;
-        const bool res{CheckTransaction(tx, state_with_dupe_check)};
+        const bool res{CheckTransaction(tx, state_with_dupe_check, Consensus::BitcoinMonetaryRules())};
         Assert(res == state_with_dupe_check.IsValid());
     }
 
@@ -69,7 +69,7 @@ FUZZ_TARGET(transaction, .init = initialize_transaction)
     (void)tx.GetHash();
     (void)tx.ComputeTotalSize();
     try {
-        (void)tx.GetValueOut();
+        (void)tx.GetValueOut(MAX_MONEY);
     } catch (const std::runtime_error&) {
     }
     (void)tx.GetWitnessHash();

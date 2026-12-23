@@ -4,6 +4,7 @@
 
 #include <qt/bitcoinunits.h>
 
+#include <chainparams.h>
 #include <consensus/amount.h>
 
 #include <QStringList>
@@ -225,7 +226,7 @@ QVariant BitcoinUnits::data(const QModelIndex &index, int role) const
 
 CAmount BitcoinUnits::maxMoney()
 {
-    return MAX_MONEY;
+    return Params().GetConsensus().GetMonetaryRules().max_money;
 }
 
 namespace {

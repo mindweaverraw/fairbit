@@ -566,6 +566,10 @@ public:
         const int height{WITH_LOCK(::cs_main, return chainman().ActiveChain().Height())};
         return height >= 0 ? std::optional{height} : std::nullopt;
     }
+    Consensus::MonetaryRules getMonetaryRules() override
+    {
+        return chainman().GetConsensus().GetMonetaryRules();
+    }
     uint256 getBlockHash(int height) override
     {
         LOCK(::cs_main);

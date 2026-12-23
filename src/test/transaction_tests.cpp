@@ -211,7 +211,7 @@ BOOST_AUTO_TEST_CASE(tx_valid)
             CTransaction tx(deserialize, TX_WITH_WITNESS, stream);
 
             TxValidationState state;
-            BOOST_CHECK_MESSAGE(CheckTransaction(tx, state), strTest);
+            BOOST_CHECK_MESSAGE(CheckTransaction(tx, state, Consensus::BitcoinMonetaryRules()), strTest);
             BOOST_CHECK(state.IsValid());
 
             PrecomputedTransactionData txdata(tx);
@@ -299,7 +299,7 @@ BOOST_AUTO_TEST_CASE(tx_invalid)
             CTransaction tx(deserialize, TX_WITH_WITNESS, stream);
 
             TxValidationState state;
-            if (!CheckTransaction(tx, state) || state.IsInvalid()) {
+            if (!CheckTransaction(tx, state, Consensus::BitcoinMonetaryRules()) || state.IsInvalid()) {
                 BOOST_CHECK_MESSAGE(test[2].get_str() == "BADTX", strTest);
                 continue;
             }
@@ -345,7 +345,7 @@ BOOST_AUTO_TEST_CASE(tx_no_inputs)
     CMutableTransaction empty;
 
     TxValidationState state;
-    BOOST_CHECK_MESSAGE(!CheckTransaction(CTransaction(empty), state), "Transaction with no inputs should be invalid.");
+    BOOST_CHECK_MESSAGE(!CheckTransaction(CTransaction(empty), state, Consensus::BitcoinMonetaryRules()), "Transaction with no inputs should be invalid.");
     BOOST_CHECK(state.GetRejectReason() == "bad-txns-vin-empty");
 }
 
@@ -363,14 +363,14 @@ BOOST_AUTO_TEST_CASE(tx_oversized)
     auto maxPayloadSize = maxTransactionSize - oversizedTransactionBaseSize;
     {
         TxValidationState state;
-        CheckTransaction(createTransaction(maxPayloadSize), state);
+        CheckTransaction(createTransaction(maxPayloadSize), state, Consensus::BitcoinMonetaryRules());
         BOOST_CHECK(state.GetRejectReason() != "bad-txns-oversize");
     }
 
     maxPayloadSize += 1;
     {
         TxValidationState state;
-        BOOST_CHECK_MESSAGE(!CheckTransaction(createTransaction(maxPayloadSize), state), "Oversized transaction should be invalid");
+        BOOST_CHECK_MESSAGE(!CheckTransaction(createTransaction(maxPayloadSize), state, Consensus::BitcoinMonetaryRules()), "Oversized transaction should be invalid");
         BOOST_CHECK(state.GetRejectReason() == "bad-txns-oversize");
     }
 }
@@ -383,12 +383,12 @@ BOOST_AUTO_TEST_CASE(basic_transaction_tests)
     CMutableTransaction tx;
     SpanReader{vch} >> TX_WITH_WITNESS(tx);
     TxValidationState state;
-    BOOST_CHECK_MESSAGE(CheckTransaction(CTransaction(tx), state), "Simple deserialized transaction should be valid.");
+    BOOST_CHECK_MESSAGE(CheckTransaction(CTransaction(tx), state, Consensus::BitcoinMonetaryRules()), "Simple deserialized transaction should be valid.");
     BOOST_CHECK_MESSAGE(state.IsValid(), "Simple deserialized transaction should be valid.");
 
     // Check that duplicate txins fail
     tx.vin.push_back(tx.vin[0]);
-    BOOST_CHECK_MESSAGE(!CheckTransaction(CTransaction(tx), state) || !state.IsValid(), "Transaction with duplicate txins should be invalid.");
+    BOOST_CHECK_MESSAGE(!CheckTransaction(CTransaction(tx), state, Consensus::BitcoinMonetaryRules()) || !state.IsValid(), "Transaction with duplicate txins should be invalid.");
 }
 
 BOOST_AUTO_TEST_CASE(test_Get)
@@ -1159,7 +1159,7 @@ BOOST_AUTO_TEST_CASE(checktxinputs_invalid_transactions_test)
 
         TxValidationState state;
         CAmount txfee{0};
-        BOOST_CHECK(!Consensus::CheckTxInputs(CTransaction{mtx}, state, inputs, spend_height, txfee));
+        BOOST_CHECK(!Consensus::CheckTxInputs(CTransaction{mtx}, state, inputs, spend_height, Consensus::BitcoinMonetaryRules(), txfee));
         BOOST_CHECK(state.IsInvalid());
         BOOST_CHECK_EQUAL(state.GetResult(), expected_result);
         BOOST_CHECK_EQUAL(state.GetRejectReason(), expected_reason);
@@ -1237,7 +1237,7 @@ BOOST_AUTO_TEST_CASE(getvalueout_out_of_range_throws)
     mtx.vout.emplace_back(MAX_MONEY + 1, CScript() << OP_TRUE);
 
     const CTransaction tx{mtx};
-    BOOST_CHECK_EXCEPTION(tx.GetValueOut(), std::runtime_error, HasReason("GetValueOut: value out of range"));
+    BOOST_CHECK_EXCEPTION(tx.GetValueOut(MAX_MONEY), std::runtime_error, HasReason("GetValueOut: value out of range"));
 }
 
 /** Sanity check the return value of SpendsNonAnchorWitnessProg for various output types. */

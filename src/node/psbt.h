@@ -5,6 +5,7 @@
 #ifndef BITCOIN_NODE_PSBT_H
 #define BITCOIN_NODE_PSBT_H
 
+#include <consensus/monetary.h>
 #include <psbt.h>
 
 #include <optional>
@@ -50,9 +51,10 @@ struct PSBTAnalysis {
  * Provides helpful miscellaneous information about where a PSBT is in the signing workflow.
  *
  * @param[in] psbtx the PSBT to analyze
+ * @param[in] money monetary rules of the selected chain
  * @return A PSBTAnalysis with information about the provided PSBT.
  */
-PSBTAnalysis AnalyzePSBT(PartiallySignedTransaction psbtx);
+PSBTAnalysis AnalyzePSBT(PartiallySignedTransaction psbtx, const Consensus::MonetaryRules& money);
 } // namespace node
 
 #endif // BITCOIN_NODE_PSBT_H

@@ -1,0 +1,796 @@
+{
+  "schema": "fairbit-monetary-vectors-v1",
+  "status": "Schedule 1 OWNER APPROVED 2026-12-16; Interpretation A RECOMMENDED, height convention requires owner confirmation",
+  "date": "2026-12-16",
+  "coin_sats": 100000000,
+  "parameters": {
+    "initial_subsidy_sats": 10000000000,
+    "halving_interval_blocks": 1050000,
+    "theoretical_max_supply_sats": 21000000000000000,
+    "genesis_reward_sats": 0,
+    "premine_sats": 0,
+    "halving_operation": "right shift of integer satoshis",
+    "rounding": "truncate down to whole satoshis; residual remains unissued"
+  },
+  "height_convention_recommended": {
+    "name": "Interpretation A (post-genesis eligible-block counting)",
+    "formula": "subsidy(0)=0; era=(height-1)//1050000 for height>=1; subsidy(height)=INITIAL_SUBSIDY>>era",
+    "owner_confirmation": "REQUIRED"
+  },
+  "era_table_recommended": [
+    {
+      "era": 0,
+      "start_height": 1,
+      "end_height": 1050000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 10000000000,
+      "reward_fbt": "100.00000000",
+      "era_issuance_sats": 10500000000000000
+    },
+    {
+      "era": 1,
+      "start_height": 1050001,
+      "end_height": 2100000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 5000000000,
+      "reward_fbt": "50.00000000",
+      "era_issuance_sats": 5250000000000000
+    },
+    {
+      "era": 2,
+      "start_height": 2100001,
+      "end_height": 3150000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 2500000000,
+      "reward_fbt": "25.00000000",
+      "era_issuance_sats": 2625000000000000
+    },
+    {
+      "era": 3,
+      "start_height": 3150001,
+      "end_height": 4200000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 1250000000,
+      "reward_fbt": "12.50000000",
+      "era_issuance_sats": 1312500000000000
+    },
+    {
+      "era": 4,
+      "start_height": 4200001,
+      "end_height": 5250000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 625000000,
+      "reward_fbt": "6.25000000",
+      "era_issuance_sats": 656250000000000
+    },
+    {
+      "era": 5,
+      "start_height": 5250001,
+      "end_height": 6300000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 312500000,
+      "reward_fbt": "3.12500000",
+      "era_issuance_sats": 328125000000000
+    },
+    {
+      "era": 6,
+      "start_height": 6300001,
+      "end_height": 7350000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 156250000,
+      "reward_fbt": "1.56250000",
+      "era_issuance_sats": 164062500000000
+    },
+    {
+      "era": 7,
+      "start_height": 7350001,
+      "end_height": 8400000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 78125000,
+      "reward_fbt": "0.78125000",
+      "era_issuance_sats": 82031250000000
+    },
+    {
+      "era": 8,
+      "start_height": 8400001,
+      "end_height": 9450000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 39062500,
+      "reward_fbt": "0.39062500",
+      "era_issuance_sats": 41015625000000
+    },
+    {
+      "era": 9,
+      "start_height": 9450001,
+      "end_height": 10500000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 19531250,
+      "reward_fbt": "0.19531250",
+      "era_issuance_sats": 20507812500000
+    },
+    {
+      "era": 10,
+      "start_height": 10500001,
+      "end_height": 11550000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 9765625,
+      "reward_fbt": "0.09765625",
+      "era_issuance_sats": 10253906250000
+    },
+    {
+      "era": 11,
+      "start_height": 11550001,
+      "end_height": 12600000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 4882812,
+      "reward_fbt": "0.04882812",
+      "era_issuance_sats": 5126952600000
+    },
+    {
+      "era": 12,
+      "start_height": 12600001,
+      "end_height": 13650000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 2441406,
+      "reward_fbt": "0.02441406",
+      "era_issuance_sats": 2563476300000
+    },
+    {
+      "era": 13,
+      "start_height": 13650001,
+      "end_height": 14700000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 1220703,
+      "reward_fbt": "0.01220703",
+      "era_issuance_sats": 1281738150000
+    },
+    {
+      "era": 14,
+      "start_height": 14700001,
+      "end_height": 15750000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 610351,
+      "reward_fbt": "0.00610351",
+      "era_issuance_sats": 640868550000
+    },
+    {
+      "era": 15,
+      "start_height": 15750001,
+      "end_height": 16800000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 305175,
+      "reward_fbt": "0.00305175",
+      "era_issuance_sats": 320433750000
+    },
+    {
+      "era": 16,
+      "start_height": 16800001,
+      "end_height": 17850000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 152587,
+      "reward_fbt": "0.00152587",
+      "era_issuance_sats": 160216350000
+    },
+    {
+      "era": 17,
+      "start_height": 17850001,
+      "end_height": 18900000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 76293,
+      "reward_fbt": "0.00076293",
+      "era_issuance_sats": 80107650000
+    },
+    {
+      "era": 18,
+      "start_height": 18900001,
+      "end_height": 19950000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 38146,
+      "reward_fbt": "0.00038146",
+      "era_issuance_sats": 40053300000
+    },
+    {
+      "era": 19,
+      "start_height": 19950001,
+      "end_height": 21000000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 19073,
+      "reward_fbt": "0.00019073",
+      "era_issuance_sats": 20026650000
+    },
+    {
+      "era": 20,
+      "start_height": 21000001,
+      "end_height": 22050000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 9536,
+      "reward_fbt": "0.00009536",
+      "era_issuance_sats": 10012800000
+    },
+    {
+      "era": 21,
+      "start_height": 22050001,
+      "end_height": 23100000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 4768,
+      "reward_fbt": "0.00004768",
+      "era_issuance_sats": 5006400000
+    },
+    {
+      "era": 22,
+      "start_height": 23100001,
+      "end_height": 24150000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 2384,
+      "reward_fbt": "0.00002384",
+      "era_issuance_sats": 2503200000
+    },
+    {
+      "era": 23,
+      "start_height": 24150001,
+      "end_height": 25200000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 1192,
+      "reward_fbt": "0.00001192",
+      "era_issuance_sats": 1251600000
+    },
+    {
+      "era": 24,
+      "start_height": 25200001,
+      "end_height": 26250000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 596,
+      "reward_fbt": "0.00000596",
+      "era_issuance_sats": 625800000
+    },
+    {
+      "era": 25,
+      "start_height": 26250001,
+      "end_height": 27300000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 298,
+      "reward_fbt": "0.00000298",
+      "era_issuance_sats": 312900000
+    },
+    {
+      "era": 26,
+      "start_height": 27300001,
+      "end_height": 28350000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 149,
+      "reward_fbt": "0.00000149",
+      "era_issuance_sats": 156450000
+    },
+    {
+      "era": 27,
+      "start_height": 28350001,
+      "end_height": 29400000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 74,
+      "reward_fbt": "0.00000074",
+      "era_issuance_sats": 77700000
+    },
+    {
+      "era": 28,
+      "start_height": 29400001,
+      "end_height": 30450000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 37,
+      "reward_fbt": "0.00000037",
+      "era_issuance_sats": 38850000
+    },
+    {
+      "era": 29,
+      "start_height": 30450001,
+      "end_height": 31500000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 18,
+      "reward_fbt": "0.00000018",
+      "era_issuance_sats": 18900000
+    },
+    {
+      "era": 30,
+      "start_height": 31500001,
+      "end_height": 32550000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 9,
+      "reward_fbt": "0.00000009",
+      "era_issuance_sats": 9450000
+    },
+    {
+      "era": 31,
+      "start_height": 32550001,
+      "end_height": 33600000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 4,
+      "reward_fbt": "0.00000004",
+      "era_issuance_sats": 4200000
+    },
+    {
+      "era": 32,
+      "start_height": 33600001,
+      "end_height": 34650000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 2,
+      "reward_fbt": "0.00000002",
+      "era_issuance_sats": 2100000
+    },
+    {
+      "era": 33,
+      "start_height": 34650001,
+      "end_height": 35700000,
+      "eligible_blocks": 1050000,
+      "reward_sats": 1,
+      "reward_fbt": "0.00000001",
+      "era_issuance_sats": 1050000
+    }
+  ],
+  "totals_recommended": {
+    "nonzero_eras": 34,
+    "last_nonzero_subsidy_height": 35700000,
+    "first_zero_subsidy_height": 35700001,
+    "theoretical_total_sats": 21000000000000000,
+    "actual_total_sats": 20999999988450000,
+    "actual_total_fbt": "209999999.88450000",
+    "residual_unissued_sats": 11550000,
+    "residual_unissued_fbt": "0.11550000",
+    "cap_exceeded": false
+  },
+  "comparison_interpretation_b": {
+    "formula": "subsidy(0)=0; era=height//1050000 for height>=1; subsidy(height)=INITIAL_SUBSIDY>>era",
+    "last_nonzero_subsidy_height": 35699999,
+    "first_zero_subsidy_height": 35700000,
+    "theoretical_total_sats": 20999990000000000,
+    "actual_total_sats": 20999989988450000,
+    "actual_total_fbt": "209999899.88450000",
+    "residual_unissued_sats": 10011550000,
+    "residual_unissued_fbt": "100.11550000",
+    "difference_vs_a_sats": -10000000000
+  },
+  "subsidy_vectors_recommended": [
+    {
+      "height": 0,
+      "era": null,
+      "subsidy_sats": 0,
+      "subsidy_fbt": "0.00000000"
+    },
+    {
+      "height": 1,
+      "era": 0,
+      "subsidy_sats": 10000000000,
+      "subsidy_fbt": "100.00000000"
+    },
+    {
+      "height": 2,
+      "era": 0,
+      "subsidy_sats": 10000000000,
+      "subsidy_fbt": "100.00000000"
+    },
+    {
+      "height": 1049999,
+      "era": 0,
+      "subsidy_sats": 10000000000,
+      "subsidy_fbt": "100.00000000"
+    },
+    {
+      "height": 1050000,
+      "era": 0,
+      "subsidy_sats": 10000000000,
+      "subsidy_fbt": "100.00000000"
+    },
+    {
+      "height": 1050001,
+      "era": 1,
+      "subsidy_sats": 5000000000,
+      "subsidy_fbt": "50.00000000"
+    },
+    {
+      "height": 2099999,
+      "era": 1,
+      "subsidy_sats": 5000000000,
+      "subsidy_fbt": "50.00000000"
+    },
+    {
+      "height": 2100000,
+      "era": 1,
+      "subsidy_sats": 5000000000,
+      "subsidy_fbt": "50.00000000"
+    },
+    {
+      "height": 2100001,
+      "era": 2,
+      "subsidy_sats": 2500000000,
+      "subsidy_fbt": "25.00000000"
+    },
+    {
+      "height": 3150000,
+      "era": 2,
+      "subsidy_sats": 2500000000,
+      "subsidy_fbt": "25.00000000"
+    },
+    {
+      "height": 3150001,
+      "era": 3,
+      "subsidy_sats": 1250000000,
+      "subsidy_fbt": "12.50000000"
+    },
+    {
+      "height": 4200000,
+      "era": 3,
+      "subsidy_sats": 1250000000,
+      "subsidy_fbt": "12.50000000"
+    },
+    {
+      "height": 4200001,
+      "era": 4,
+      "subsidy_sats": 625000000,
+      "subsidy_fbt": "6.25000000"
+    },
+    {
+      "height": 5250000,
+      "era": 4,
+      "subsidy_sats": 625000000,
+      "subsidy_fbt": "6.25000000"
+    },
+    {
+      "height": 5250001,
+      "era": 5,
+      "subsidy_sats": 312500000,
+      "subsidy_fbt": "3.12500000"
+    },
+    {
+      "height": 6300000,
+      "era": 5,
+      "subsidy_sats": 312500000,
+      "subsidy_fbt": "3.12500000"
+    },
+    {
+      "height": 6300001,
+      "era": 6,
+      "subsidy_sats": 156250000,
+      "subsidy_fbt": "1.56250000"
+    },
+    {
+      "height": 7350000,
+      "era": 6,
+      "subsidy_sats": 156250000,
+      "subsidy_fbt": "1.56250000"
+    },
+    {
+      "height": 7350001,
+      "era": 7,
+      "subsidy_sats": 78125000,
+      "subsidy_fbt": "0.78125000"
+    },
+    {
+      "height": 8400000,
+      "era": 7,
+      "subsidy_sats": 78125000,
+      "subsidy_fbt": "0.78125000"
+    },
+    {
+      "height": 8400001,
+      "era": 8,
+      "subsidy_sats": 39062500,
+      "subsidy_fbt": "0.39062500"
+    },
+    {
+      "height": 9450000,
+      "era": 8,
+      "subsidy_sats": 39062500,
+      "subsidy_fbt": "0.39062500"
+    },
+    {
+      "height": 9450001,
+      "era": 9,
+      "subsidy_sats": 19531250,
+      "subsidy_fbt": "0.19531250"
+    },
+    {
+      "height": 10500000,
+      "era": 9,
+      "subsidy_sats": 19531250,
+      "subsidy_fbt": "0.19531250"
+    },
+    {
+      "height": 10500001,
+      "era": 10,
+      "subsidy_sats": 9765625,
+      "subsidy_fbt": "0.09765625"
+    },
+    {
+      "height": 11550000,
+      "era": 10,
+      "subsidy_sats": 9765625,
+      "subsidy_fbt": "0.09765625"
+    },
+    {
+      "height": 11550001,
+      "era": 11,
+      "subsidy_sats": 4882812,
+      "subsidy_fbt": "0.04882812"
+    },
+    {
+      "height": 12600000,
+      "era": 11,
+      "subsidy_sats": 4882812,
+      "subsidy_fbt": "0.04882812"
+    },
+    {
+      "height": 12600001,
+      "era": 12,
+      "subsidy_sats": 2441406,
+      "subsidy_fbt": "0.02441406"
+    },
+    {
+      "height": 13650000,
+      "era": 12,
+      "subsidy_sats": 2441406,
+      "subsidy_fbt": "0.02441406"
+    },
+    {
+      "height": 13650001,
+      "era": 13,
+      "subsidy_sats": 1220703,
+      "subsidy_fbt": "0.01220703"
+    },
+    {
+      "height": 14700000,
+      "era": 13,
+      "subsidy_sats": 1220703,
+      "subsidy_fbt": "0.01220703"
+    },
+    {
+      "height": 14700001,
+      "era": 14,
+      "subsidy_sats": 610351,
+      "subsidy_fbt": "0.00610351"
+    },
+    {
+      "height": 15750000,
+      "era": 14,
+      "subsidy_sats": 610351,
+      "subsidy_fbt": "0.00610351"
+    },
+    {
+      "height": 15750001,
+      "era": 15,
+      "subsidy_sats": 305175,
+      "subsidy_fbt": "0.00305175"
+    },
+    {
+      "height": 16800000,
+      "era": 15,
+      "subsidy_sats": 305175,
+      "subsidy_fbt": "0.00305175"
+    },
+    {
+      "height": 16800001,
+      "era": 16,
+      "subsidy_sats": 152587,
+      "subsidy_fbt": "0.00152587"
+    },
+    {
+      "height": 17850000,
+      "era": 16,
+      "subsidy_sats": 152587,
+      "subsidy_fbt": "0.00152587"
+    },
+    {
+      "height": 17850001,
+      "era": 17,
+      "subsidy_sats": 76293,
+      "subsidy_fbt": "0.00076293"
+    },
+    {
+      "height": 18900000,
+      "era": 17,
+      "subsidy_sats": 76293,
+      "subsidy_fbt": "0.00076293"
+    },
+    {
+      "height": 18900001,
+      "era": 18,
+      "subsidy_sats": 38146,
+      "subsidy_fbt": "0.00038146"
+    },
+    {
+      "height": 19950000,
+      "era": 18,
+      "subsidy_sats": 38146,
+      "subsidy_fbt": "0.00038146"
+    },
+    {
+      "height": 19950001,
+      "era": 19,
+      "subsidy_sats": 19073,
+      "subsidy_fbt": "0.00019073"
+    },
+    {
+      "height": 21000000,
+      "era": 19,
+      "subsidy_sats": 19073,
+      "subsidy_fbt": "0.00019073"
+    },
+    {
+      "height": 21000001,
+      "era": 20,
+      "subsidy_sats": 9536,
+      "subsidy_fbt": "0.00009536"
+    },
+    {
+      "height": 22050000,
+      "era": 20,
+      "subsidy_sats": 9536,
+      "subsidy_fbt": "0.00009536"
+    },
+    {
+      "height": 22050001,
+      "era": 21,
+      "subsidy_sats": 4768,
+      "subsidy_fbt": "0.00004768"
+    },
+    {
+      "height": 23100000,
+      "era": 21,
+      "subsidy_sats": 4768,
+      "subsidy_fbt": "0.00004768"
+    },
+    {
+      "height": 23100001,
+      "era": 22,
+      "subsidy_sats": 2384,
+      "subsidy_fbt": "0.00002384"
+    },
+    {
+      "height": 24150000,
+      "era": 22,
+      "subsidy_sats": 2384,
+      "subsidy_fbt": "0.00002384"
+    },
+    {
+      "height": 24150001,
+      "era": 23,
+      "subsidy_sats": 1192,
+      "subsidy_fbt": "0.00001192"
+    },
+    {
+      "height": 25200000,
+      "era": 23,
+      "subsidy_sats": 1192,
+      "subsidy_fbt": "0.00001192"
+    },
+    {
+      "height": 25200001,
+      "era": 24,
+      "subsidy_sats": 596,
+      "subsidy_fbt": "0.00000596"
+    },
+    {
+      "height": 26250000,
+      "era": 24,
+      "subsidy_sats": 596,
+      "subsidy_fbt": "0.00000596"
+    },
+    {
+      "height": 26250001,
+      "era": 25,
+      "subsidy_sats": 298,
+      "subsidy_fbt": "0.00000298"
+    },
+    {
+      "height": 27300000,
+      "era": 25,
+      "subsidy_sats": 298,
+      "subsidy_fbt": "0.00000298"
+    },
+    {
+      "height": 27300001,
+      "era": 26,
+      "subsidy_sats": 149,
+      "subsidy_fbt": "0.00000149"
+    },
+    {
+      "height": 28350000,
+      "era": 26,
+      "subsidy_sats": 149,
+      "subsidy_fbt": "0.00000149"
+    },
+    {
+      "height": 28350001,
+      "era": 27,
+      "subsidy_sats": 74,
+      "subsidy_fbt": "0.00000074"
+    },
+    {
+      "height": 29400000,
+      "era": 27,
+      "subsidy_sats": 74,
+      "subsidy_fbt": "0.00000074"
+    },
+    {
+      "height": 29400001,
+      "era": 28,
+      "subsidy_sats": 37,
+      "subsidy_fbt": "0.00000037"
+    },
+    {
+      "height": 30450000,
+      "era": 28,
+      "subsidy_sats": 37,
+      "subsidy_fbt": "0.00000037"
+    },
+    {
+      "height": 30450001,
+      "era": 29,
+      "subsidy_sats": 18,
+      "subsidy_fbt": "0.00000018"
+    },
+    {
+      "height": 31500000,
+      "era": 29,
+      "subsidy_sats": 18,
+      "subsidy_fbt": "0.00000018"
+    },
+    {
+      "height": 31500001,
+      "era": 30,
+      "subsidy_sats": 9,
+      "subsidy_fbt": "0.00000009"
+    },
+    {
+      "height": 32550000,
+      "era": 30,
+      "subsidy_sats": 9,
+      "subsidy_fbt": "0.00000009"
+    },
+    {
+      "height": 32550001,
+      "era": 31,
+      "subsidy_sats": 4,
+      "subsidy_fbt": "0.00000004"
+    },
+    {
+      "height": 33600000,
+      "era": 31,
+      "subsidy_sats": 4,
+      "subsidy_fbt": "0.00000004"
+    },
+    {
+      "height": 33600001,
+      "era": 32,
+      "subsidy_sats": 2,
+      "subsidy_fbt": "0.00000002"
+    },
+    {
+      "height": 34650000,
+      "era": 32,
+      "subsidy_sats": 2,
+      "subsidy_fbt": "0.00000002"
+    },
+    {
+      "height": 34650001,
+      "era": 33,
+      "subsidy_sats": 1,
+      "subsidy_fbt": "0.00000001"
+    },
+    {
+      "height": 35700000,
+      "era": 33,
+      "subsidy_sats": 1,
+      "subsidy_fbt": "0.00000001"
+    },
+    {
+      "height": 35700001,
+      "era": 34,
+      "subsidy_sats": 0,
+      "subsidy_fbt": "0.00000000"
+    },
+    {
+      "height": 35700002,
+      "era": 34,
+      "subsidy_sats": 0,
+      "subsidy_fbt": "0.00000000"
+    }
+  ]
+}

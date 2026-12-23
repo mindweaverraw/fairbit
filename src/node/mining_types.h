@@ -21,6 +21,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <vector>
 
@@ -105,11 +106,11 @@ struct BlockWaitOptions {
      *
      * A caller may not be interested in templates with higher fees, and
      * determining whether fee_threshold is reached is also expensive. So as
-     * an optimization, when fee_threshold is set to MAX_MONEY (default), the
+     * an optimization, when fee_threshold is set to the maximum CAmount (default), the
      * implementation is able to be much more efficient, skipping expensive
      * checks and only returning new templates when the chain tip changes.
      */
-    CAmount fee_threshold{MAX_MONEY};
+    CAmount fee_threshold{std::numeric_limits<CAmount>::max()};
 };
 
 struct BlockCheckOptions {

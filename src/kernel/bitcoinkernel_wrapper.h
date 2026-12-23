@@ -48,7 +48,9 @@ enum class ChainType : btck_ChainType {
     TESTNET = btck_ChainType_TESTNET,
     TESTNET_4 = btck_ChainType_TESTNET_4,
     SIGNET = btck_ChainType_SIGNET,
-    REGTEST = btck_ChainType_REGTEST
+    REGTEST = btck_ChainType_REGTEST,
+    FAIRBIT_TESTNET = btck_ChainType_FAIRBIT_TESTNET,
+    FAIRBIT_REGTEST = btck_ChainType_FAIRBIT_REGTEST
 };
 
 enum class SynchronizationState : btck_SynchronizationState {
@@ -1090,6 +1092,11 @@ public:
 inline bool CheckTransaction(const Transaction& tx, TxValidationState& state)
 {
     return btck_transaction_check(tx.get(), state.get()) == 1;
+}
+
+inline bool CheckTransaction(const Transaction& tx, const ConsensusParamsView& consensus_params, TxValidationState& state)
+{
+    return btck_transaction_check_with_consensus_params(tx.get(), consensus_params.get(), state.get()) == 1;
 }
 
 class ValidationInterface

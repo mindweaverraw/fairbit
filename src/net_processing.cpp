@@ -5316,7 +5316,7 @@ void PeerManagerImpl::ProcessMessage(Peer& peer, CNode& pfrom, const std::string
     if (msg_type == NetMsgType::FEEFILTER) {
         CAmount newFeeFilter = 0;
         vRecv >> newFeeFilter;
-        if (MoneyRange(newFeeFilter)) {
+        if (m_chainman.GetConsensus().GetMonetaryRules().MoneyRange(newFeeFilter)) {
             if (auto tx_relay = peer.GetTxRelay(); tx_relay != nullptr) {
                 tx_relay->m_fee_filter_received = newFeeFilter;
             }
@@ -5845,16 +5845,16 @@ void PeerManagerImpl::MaybeSendFeefilter(CNode& pto, Peer& peer, std::chrono::mi
     // transactions to us, regardless of feefilter state.
     if (pto.IsBlockOnlyConn()) return;
 
+    const CAmount max_filter{m_fee_filter_rounder.round(m_chainman.GetConsensus().GetMonetaryRules().max_money)};
     CAmount currentFilter = m_mempool.GetMinFee().GetFeePerK();
 
     if (m_chainman.IsInitialBlockDownload()) {
         // Received tx-inv messages are discarded when the active
         // chainstate is in IBD, so tell the peer to not send them.
-        currentFilter = MAX_MONEY;
+        currentFilter = max_filter;
     } else {
-        static const CAmount MAX_FILTER{m_fee_filter_rounder.round(MAX_MONEY)};
-        if (peer.m_fee_filter_sent == MAX_FILTER) {
-            // Send the current filter if we sent MAX_FILTER previously
+        if (peer.m_fee_filter_sent == max_filter) {
+            // Send the current filter if we sent max_filter previously
             // and made it out of IBD.
             peer.m_next_send_feefilter = 0us;
         }

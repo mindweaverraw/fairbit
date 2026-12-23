@@ -22,6 +22,12 @@ std::string ChainTypeToString(ChainType chain)
         return "signet";
     case ChainType::REGTEST:
         return "regtest";
+    case ChainType::FAIRBIT_TESTNET:
+        return "fairbit-testnet";
+    case ChainType::FAIRBIT_REGTEST:
+        return "fairbit-regtest";
+    case ChainType::FAIRBIT:
+        return "fairbit";
     }
     assert(false);
 }
@@ -38,6 +44,12 @@ std::optional<ChainType> ChainTypeFromString(std::string_view chain)
         return ChainType::SIGNET;
     } else if (chain == "regtest") {
         return ChainType::REGTEST;
+    } else if (chain == "fairbit-testnet") {
+        return ChainType::FAIRBIT_TESTNET;
+    } else if (chain == "fairbit-regtest") {
+        return ChainType::FAIRBIT_REGTEST;
+    } else if (chain == "fairbit") {
+        return ChainType::FAIRBIT;
     } else {
         return std::nullopt;
     }

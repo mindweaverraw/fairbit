@@ -34,7 +34,8 @@ bool DecompressScript(CScript& script, unsigned int nSize, const CompressedScrip
  * a CAmount (int64_t), make sure to properly handle the case where the amount
  * is negative before calling CompressAmount(...).
  *
- * @pre Function defined only for 0 <= nAmount <= MAX_MONEY.
+ * @pre Function defined only for 0 <= nAmount <= the selected chain's
+ *      maximum money (at most INT64_MAX / 2).
  */
 uint64_t CompressAmount(uint64_t nAmount);
 

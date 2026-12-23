@@ -6,6 +6,7 @@
 #ifndef BITCOIN_CONSENSUS_PARAMS_H
 #define BITCOIN_CONSENSUS_PARAMS_H
 
+#include <consensus/monetary.h>
 #include <script/verify_flags.h>
 #include <uint256.h>
 
@@ -88,6 +89,12 @@ struct BIP9Deployment {
 struct Params {
     uint256 hashGenesisBlock;
     int nSubsidyHalvingInterval;
+    /** Maximum monetary amount accepted by this chain. */
+    CAmount nMaxMoney{MAX_MONEY};
+    /** Initial block subsidy in satoshis. */
+    CAmount nInitialSubsidy{50 * COIN};
+    /** Subsidy height convention. */
+    SubsidySchedule subsidy_schedule{SubsidySchedule::BITCOIN_HALVING};
     /**
      * Hashes of blocks that
      * - are known to be consensus valid, and
@@ -123,6 +130,10 @@ struct Params {
     bool fPowNoRetargeting;
     int64_t nPowTargetSpacing;
     int64_t nPowTargetTimespan;
+    MonetaryRules GetMonetaryRules() const
+    {
+        return MonetaryRules{nMaxMoney, nInitialSubsidy, nSubsidyHalvingInterval, subsidy_schedule};
+    }
     std::chrono::seconds PowTargetSpacing() const
     {
         return std::chrono::seconds{nPowTargetSpacing};

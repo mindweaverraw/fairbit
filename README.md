@@ -1,10 +1,23 @@
-Bitcoin Core integration/staging tree
-=====================================
+Fairbit — independent blockchain project under development
+==========================================================
 
-https://bitcoincore.org
+Fairbit is an independent SHA256d proof-of-work blockchain project derived
+from Bitcoin Core v32.1. It is under development and is not production-ready.
+The current implementation provides isolated Fairbit testnet and regtest
+development networks only; no production Fairbit mainnet is launched.
+Fairbit retains upstream Bitcoin Core attribution and the MIT license.
 
-For an immediately usable, binary version of the Bitcoin Core software, see
-https://bitcoincore.org/en/download/.
+The upstream Bitcoin Core project is at https://bitcoincore.org and its
+original documentation remains in the [doc folder](/doc). Bitcoin networks
+remain available through their existing chain-selection options for
+compatibility and regression testing.
+
+Security reporting
+------------------
+
+A verified Fairbit-owned vulnerability-reporting channel does not yet exist.
+Do not treat this repository as ready for public production release or public
+security disclosure until an owner-approved security process is published.
 
 What is Bitcoin Core?
 ---------------------
@@ -12,8 +25,6 @@ What is Bitcoin Core?
 Bitcoin Core connects to the Bitcoin peer-to-peer network to download and fully
 validate blocks and transactions. It also includes a wallet and graphical user
 interface, which can be optionally built.
-
-Further information about Bitcoin Core is available in the [doc folder](/doc).
 
 License
 -------

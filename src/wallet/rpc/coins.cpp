@@ -569,14 +569,15 @@ RPCMethod listunspent()
             },
             true, true);
 
+        const CAmount max_money{pwallet->chain().getMonetaryRules().max_money};
         if (options.exists("minimumAmount"))
-            filter_coins.min_amount = AmountFromValue(options["minimumAmount"]);
+            filter_coins.min_amount = AmountFromValue(options["minimumAmount"], max_money);
 
         if (options.exists("maximumAmount"))
-            filter_coins.max_amount = AmountFromValue(options["maximumAmount"]);
+            filter_coins.max_amount = AmountFromValue(options["maximumAmount"], max_money);
 
         if (options.exists("minimumSumAmount"))
-            filter_coins.min_sum_amount = AmountFromValue(options["minimumSumAmount"]);
+            filter_coins.min_sum_amount = AmountFromValue(options["minimumSumAmount"], max_money);
 
         if (options.exists("maximumCount"))
             filter_coins.max_count = options["maximumCount"].getInt<int64_t>();

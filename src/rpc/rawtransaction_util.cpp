@@ -5,6 +5,7 @@
 
 #include <rpc/rawtransaction_util.h>
 
+#include <chainparams.h>
 #include <coins.h>
 #include <consensus/amount.h>
 #include <core_io.h>
@@ -28,6 +29,7 @@
 #include <util/vector.h>
 
 #include <cstddef>
+#include <limits>
 #include <set>
 #include <span>
 #include <variant>
@@ -130,7 +132,7 @@ std::vector<std::pair<CTxDestination, CAmount>> ParseOutputs(const UniValue& out
             parsed_outputs.emplace_back(destination, amount);
         } else {
             CTxDestination destination{DecodeDestination(name_)};
-            CAmount amount{AmountFromValue(value)};
+            CAmount amount{AmountFromValue(value, Params().GetConsensus().GetMonetaryRules().max_money)};
             if (!IsValidDestination(destination)) {
                 throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, std::string("Invalid Bitcoin address: ") + name_);
             }
@@ -241,9 +243,9 @@ void ParsePrevouts(const UniValue& prevTxsUnival, FlatSigningProvider* keystore,
                 }
                 Coin newcoin;
                 newcoin.out.scriptPubKey = scriptPubKey;
-                newcoin.out.nValue = MAX_MONEY;
+                                    newcoin.out.nValue = std::numeric_limits<CAmount>::max();
                 if (prevOut.exists("amount")) {
-                    newcoin.out.nValue = AmountFromValue(prevOut.find_value("amount"));
+                    newcoin.out.nValue = AmountFromValue(prevOut.find_value("amount"), Params().GetConsensus().GetMonetaryRules().max_money);
                 }
                 newcoin.nHeight = 1;
                 coins[out] = std::move(newcoin);
@@ -332,7 +334,7 @@ void SignTransaction(CMutableTransaction& mtx, const SigningProvider* keystore, 
     // Script verification errors
     std::map<int, bilingual_str> input_errors;
 
-    bool complete = SignTransaction(mtx, keystore, coins, {.sighash_type = *nHashType}, input_errors);
+    bool complete = SignTransaction(mtx, keystore, coins, {.sighash_type = *nHashType}, input_errors, Params().GetConsensus().GetMonetaryRules().max_money);
     SignTransactionResultToJSON(mtx, complete, coins, input_errors, result);
 }
 

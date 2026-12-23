@@ -18,7 +18,10 @@
  * JSON but use AmountFromValue and ValueFromAmount for that.
  */
 std::string FormatMoney(CAmount n);
-/** Parse an amount denoted in full coins. E.g. "0.0034" supplied on the command line. **/
+/** Parse an amount denoted in full coins. E.g. "0.0034" supplied on the command line.
+ * The single-argument overload keeps Bitcoin's 21,000,000 coin limit for
+ * offline/legacy callers. Chain-aware callers should pass max_money explicitly. **/
 std::optional<CAmount> ParseMoney(const std::string& str);
+std::optional<CAmount> ParseMoney(const std::string& str, CAmount max_money);
 
 #endif // BITCOIN_UTIL_MONEYSTR_H

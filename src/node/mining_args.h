@@ -9,16 +9,17 @@
 #include <util/result.h>
 
 class ArgsManager;
+class CChainParams;
 
 namespace node {
 
 inline constexpr bool DEFAULT_PRINT_MODIFIED_FEE = false;
 
 /**
- * Read the mining options set in \p args. Returns an error if one was
- * encountered.
+ * Read the mining options set in \p args using the selected chain's monetary
+ * rules. Returns an error if one was encountered.
  */
-[[nodiscard]] util::Result<BlockCreateOptions> ReadMiningArgs(const ArgsManager& args);
+[[nodiscard]] util::Result<BlockCreateOptions> ReadMiningArgs(const ArgsManager& args, const CChainParams& chainparams);
 
 /** Check option values for validity. Returns an error for invalid values. */
 [[nodiscard]] util::Result<void> CheckMiningOptions(BlockCreateOptions options, bool use_argnames);

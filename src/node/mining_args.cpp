@@ -8,6 +8,7 @@
 #include <common/messages.h>
 #include <consensus/amount.h>
 #include <consensus/consensus.h>
+#include <kernel/chainparams.h>
 #include <node/mining_types.h>
 #include <policy/feerate.h>
 #include <policy/policy.h>
@@ -60,11 +61,12 @@ Result<void> CheckMiningOptions(BlockCreateOptions options, bool use_argnames)
     return {};
 }
 
-Result<BlockCreateOptions> ReadMiningArgs(const ArgsManager& args)
+Result<BlockCreateOptions> ReadMiningArgs(const ArgsManager& args, const CChainParams& chainparams)
 {
     BlockCreateOptions options;
+    const CAmount max_money{chainparams.GetConsensus().GetMonetaryRules().max_money};
     if (const auto arg{args.GetArg("-blockmintxfee")}) {
-        std::optional<CAmount> block_min_tx_fee{ParseMoney(*arg)};
+        std::optional<CAmount> block_min_tx_fee{ParseMoney(*arg, max_money)};
         if (!block_min_tx_fee) return Error{AmountErrMsg("blockmintxfee", *arg)};
         options.block_min_fee_rate = CFeeRate{*block_min_tx_fee};
     }

@@ -31,7 +31,7 @@ bool AllInputsMine(const CWallet& wallet, const CTransaction& tx)
 
 CAmount OutputGetCredit(const CWallet& wallet, const CTxOut& txout)
 {
-    if (!MoneyRange(txout.nValue))
+    if (!wallet.chain().getMonetaryRules().MoneyRange(txout.nValue))
         throw std::runtime_error(std::string(__func__) + ": value out of range");
     LOCK(wallet.cs_wallet);
     return (wallet.IsMine(txout) ? txout.nValue : 0);
@@ -39,11 +39,12 @@ CAmount OutputGetCredit(const CWallet& wallet, const CTxOut& txout)
 
 CAmount TxGetCredit(const CWallet& wallet, const CTransaction& tx)
 {
+    const auto money{wallet.chain().getMonetaryRules()};
     CAmount nCredit = 0;
     for (const CTxOut& txout : tx.vout)
     {
         nCredit += OutputGetCredit(wallet, txout);
-        if (!MoneyRange(nCredit))
+        if (!money.MoneyRange(nCredit))
             throw std::runtime_error(std::string(__func__) + ": value out of range");
     }
     return nCredit;
@@ -79,19 +80,20 @@ bool OutputIsChange(const CWallet& wallet, const CTxOut& txout)
 CAmount OutputGetChange(const CWallet& wallet, const CTxOut& txout)
 {
     AssertLockHeld(wallet.cs_wallet);
-    if (!MoneyRange(txout.nValue))
+    if (!wallet.chain().getMonetaryRules().MoneyRange(txout.nValue))
         throw std::runtime_error(std::string(__func__) + ": value out of range");
     return (OutputIsChange(wallet, txout) ? txout.nValue : 0);
 }
 
 CAmount TxGetChange(const CWallet& wallet, const CTransaction& tx)
 {
+    const auto money{wallet.chain().getMonetaryRules()};
     LOCK(wallet.cs_wallet);
     CAmount nChange = 0;
     for (const CTxOut& txout : tx.vout)
     {
         nChange += OutputGetChange(wallet, txout);
-        if (!MoneyRange(nChange))
+        if (!money.MoneyRange(nChange))
             throw std::runtime_error(std::string(__func__) + ": value out of range");
     }
     return nChange;
@@ -149,7 +151,7 @@ void CachedTxGetAmounts(const CWallet& wallet, const CWalletTx& wtx,
     CAmount nDebit = CachedTxGetDebit(wallet, wtx, /*avoid_reuse=*/false);
     if (nDebit > 0) // debit>0 means we signed/sent this transaction
     {
-        CAmount nValueOut = wtx.GetTx()->GetValueOut();
+        CAmount nValueOut = wtx.GetTx()->GetValueOut(wallet.chain().getMonetaryRules().max_money);
         nFee = nDebit - nValueOut;
     }
 

@@ -32,7 +32,7 @@ BOOST_FIXTURE_TEST_CASE(txospenderindex_initial_sync, TestChain100Setup)
         spender[i].vin[0].prevout.hash = spent[i].hash;
         spender[i].vin[0].prevout.n = spent[i].n;
         spender[i].vout.resize(1);
-        spender[i].vout[0].nValue = coinbase_tx->GetValueOut();
+        spender[i].vout[0].nValue = coinbase_tx->GetValueOut(MAX_MONEY);
         spender[i].vout[0].scriptPubKey = coinbase_script;
 
         // Sign

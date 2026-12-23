@@ -158,6 +158,8 @@ std::list<SectionInfo> ArgsManager::GetUnrecognizedSections() const
         ChainTypeToString(ChainType::TESTNET),
         ChainTypeToString(ChainType::TESTNET4),
         ChainTypeToString(ChainType::MAIN),
+        ChainTypeToString(ChainType::FAIRBIT_TESTNET),
+        ChainTypeToString(ChainType::FAIRBIT_REGTEST),
     };
 
     LOCK(cs_args);

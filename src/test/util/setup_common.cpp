@@ -394,7 +394,7 @@ TestingSetup::TestingSetup(
                                                m_node.args->GetIntArg("-checkaddrman", 0));
     m_node.banman = std::make_unique<BanMan>(m_args.GetDataDirBase() / "banlist", nullptr, DEFAULT_MISBEHAVING_BANTIME);
     m_node.connman = std::make_unique<ConnmanTestMsg>(0x1337, 0x1337, *m_node.addrman, *m_node.netgroupman, Params()); // Deterministic randomness for tests.
-    auto mining_args{node::ReadMiningArgs(*m_node.args)};
+    auto mining_args{node::ReadMiningArgs(*m_node.args, Params())};
     Assert(mining_args);
     m_node.mining_args = std::move(*mining_args);
     PeerManager::Options peerman_opts;

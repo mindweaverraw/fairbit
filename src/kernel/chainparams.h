@@ -177,6 +177,10 @@ public:
     static std::unique_ptr<const CChainParams> TestNet() { const TestNetOptions opts{}; return TestNet(opts); }
     static std::unique_ptr<const CChainParams> TestNet4(const TestNetOptions& options);
     static std::unique_ptr<const CChainParams> TestNet4() { const TestNetOptions opts{}; return TestNet4(opts); }
+    static std::unique_ptr<const CChainParams> FairbitTestNet(const TestNetOptions& options);
+    static std::unique_ptr<const CChainParams> FairbitTestNet() { const TestNetOptions opts{}; return FairbitTestNet(opts); }
+    static std::unique_ptr<const CChainParams> FairbitRegTest(const RegTestOptions& options);
+    static std::unique_ptr<const CChainParams> FairbitRegTest() { const RegTestOptions opts{}; return FairbitRegTest(opts); }
 
 protected:
     CChainParams() = default;

@@ -8,6 +8,7 @@
 #include <addresstype.h>
 #include <base58.h>
 #include <chain.h>
+#include <chainparams.h>
 #include <coins.h>
 #include <common/types.h>
 #include <consensus/amount.h>
@@ -221,7 +222,7 @@ PartiallySignedTransaction ProcessPSBT(const std::string& psbt_string, const std
         // We only actually care about those if our signing provider doesn't hide private
         // information, as is the case with `descriptorprocesspsbt`
         // Only error for mismatching sighash types as it is critical that the sighash to sign with matches the PSBT's
-        const auto sign_result = SignPSBTInput(provider, psbtx, /*index=*/i, &txdata, {.sighash_type = sighash_type, .finalize = finalize}, /*out_sigdata=*/nullptr);
+        const auto sign_result = SignPSBTInput(provider, psbtx, /*index=*/i, &txdata, {.sighash_type = sighash_type, .finalize = finalize, .max_money = Params().GetConsensus().GetMonetaryRules().max_money}, /*out_sigdata=*/nullptr);
         if (!sign_result.has_value() && sign_result.error() == common::PSBTError::SIGHASH_MISMATCH) {
             throw JSONRPCPSBTError(common::PSBTError::SIGHASH_MISMATCH);
         }
@@ -703,7 +704,7 @@ static RPCMethod combinerawtransaction()
                 sigdata.MergeSignatureData(DataFromTransaction(txv, i, coin.out));
             }
         }
-        ProduceSignature(DUMMY_SIGNING_PROVIDER, MutableTransactionSignatureCreator(mergedTx, i, coin.out.nValue, {.sighash_type = SIGHASH_ALL}), coin.out.scriptPubKey, sigdata);
+        ProduceSignature(DUMMY_SIGNING_PROVIDER, MutableTransactionSignatureCreator(mergedTx, i, coin.out.nValue, {.sighash_type = SIGHASH_ALL}, Params().GetConsensus().GetMonetaryRules().max_money), coin.out.scriptPubKey, sigdata);
 
         UpdateInput(txin, sigdata);
     }
@@ -1132,6 +1133,7 @@ static RPCMethod decodepsbt()
         throw JSONRPCError(RPC_DESERIALIZATION_ERROR, strprintf("TX decode failed %s", util::ErrorString(psbt_res).original));
     }
     PartiallySignedTransaction psbtx = *psbt_res;
+    const Consensus::MonetaryRules money{Params().GetConsensus().GetMonetaryRules()};
 
     UniValue result(UniValue::VOBJ);
 
@@ -1230,7 +1232,7 @@ static RPCMethod decodepsbt()
             have_a_utxo = true;
         }
         if (have_a_utxo) {
-            if (MoneyRange(txout.nValue) && MoneyRange(total_in + txout.nValue)) {
+            if (money.MoneyRange(txout.nValue) && money.MoneyRange(total_in + txout.nValue)) {
                 total_in += txout.nValue;
             } else {
                 // Hack to just not show fee later
@@ -1603,7 +1605,7 @@ static RPCMethod decodepsbt()
         outputs.push_back(std::move(out));
 
         // Fee calculation
-        if (MoneyRange(output.amount) && MoneyRange(output_value + output.amount)) {
+        if (money.MoneyRange(output.amount) && money.MoneyRange(output_value + output.amount)) {
             output_value += output.amount;
         } else {
             // Hack to just not show fee later
@@ -2022,7 +2024,7 @@ static RPCMethod analyzepsbt()
     }
     const PartiallySignedTransaction& psbtx = *psbt_res;
 
-    PSBTAnalysis psbta = AnalyzePSBT(psbtx);
+    PSBTAnalysis psbta = AnalyzePSBT(psbtx, Params().GetConsensus().GetMonetaryRules());
 
     UniValue result(UniValue::VOBJ);
     UniValue inputs_result(UniValue::VARR);

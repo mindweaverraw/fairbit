@@ -100,21 +100,38 @@ int ParseVerbosity(const UniValue& arg, int default_verbosity, bool allow_bool)
     return default_verbosity;
 }
 
-CAmount AmountFromValue(const UniValue& value, int decimals)
+namespace {
+CAmount AmountFromValueChecked(const UniValue& value, CAmount max_money, int decimals)
 {
     if (!value.isNum() && !value.isStr())
         throw JSONRPCError(RPC_TYPE_ERROR, "Amount is not a number or string");
     int64_t amount;
     if (!ParseFixedPoint(value.getValStr(), decimals, &amount))
         throw JSONRPCError(RPC_TYPE_ERROR, "Invalid amount");
-    if (!MoneyRange(amount))
+    if (amount < 0 || amount > max_money)
         throw JSONRPCError(RPC_TYPE_ERROR, "Amount out of range");
     return amount;
+}
+} // namespace
+
+CAmount AmountFromValue(const UniValue& value, int decimals)
+{
+    return AmountFromValueChecked(value, MAX_MONEY, decimals);
+}
+
+CAmount AmountFromValue(const UniValue& value, CAmount max_money, int decimals)
+{
+    return AmountFromValueChecked(value, max_money, decimals);
 }
 
 CFeeRate ParseFeeRate(const UniValue& json)
 {
-    CAmount val{AmountFromValue(json)};
+    return ParseFeeRate(json, MAX_MONEY);
+}
+
+CFeeRate ParseFeeRate(const UniValue& json, CAmount max_money)
+{
+    CAmount val{AmountFromValue(json, max_money)};
     if (val >= COIN) throw JSONRPCError(RPC_INVALID_PARAMETER, "Fee rates larger than or equal to 1BTC/kvB are not accepted");
     return CFeeRate{val};
 }

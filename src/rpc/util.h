@@ -114,16 +114,24 @@ int ParseVerbosity(const UniValue& arg, int default_verbosity, bool allow_bool);
 /**
  * Validate and return a CAmount from a UniValue number or string.
  *
+ * The single-argument form keeps Bitcoin's legacy 21,000,000 limit for
+ * offline/legacy callers. Chain-aware callers should pass the selected chain's
+ * maximum money explicitly.
+ *
  * @param[in] value     UniValue number or string to parse.
  * @param[in] decimals  Number of significant digits (default: 8).
  * @returns a CAmount if the various checks pass.
  */
 CAmount AmountFromValue(const UniValue& value, int decimals = 8);
+CAmount AmountFromValue(const UniValue& value, CAmount max_money, int decimals = 8);
 /**
  * Parse a json number or string, denoting BTC/kvB, into a CFeeRate (sat/kvB).
- * Reject negative values or rates larger than 1BTC/kvB.
+ * Reject negative values or rates larger than 1BTC/kvB. The single-argument
+ * form keeps Bitcoin's monetary limit; chain-aware callers pass the selected
+ * chain's maximum money explicitly.
  */
 CFeeRate ParseFeeRate(const UniValue& json);
+CFeeRate ParseFeeRate(const UniValue& json, CAmount max_money);
 
 using RPCArgList = std::vector<std::pair<std::string, UniValue>>;
 std::string HelpExampleCli(const std::string& methodname, const std::string& args);

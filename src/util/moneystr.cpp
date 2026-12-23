@@ -44,7 +44,12 @@ std::string FormatMoney(const CAmount n)
 
 std::optional<CAmount> ParseMoney(const std::string& money_string)
 {
-    if (ContainsNUL(money_string)) {
+    return ParseMoney(money_string, MAX_MONEY);
+}
+
+std::optional<CAmount> ParseMoney(const std::string& money_string, CAmount max_money)
+{
+    if (max_money < 0 || ContainsNUL(money_string)) {
         return std::nullopt;
     }
     const std::string str = TrimString(money_string);
@@ -84,7 +89,7 @@ std::optional<CAmount> ParseMoney(const std::string& money_string)
     int64_t nWhole = LocaleIndependentAtoi<int64_t>(strWhole);
     CAmount value = nWhole * COIN + nUnits;
 
-    if (!MoneyRange(value)) {
+    if (value < 0 || value > max_money) {
         return std::nullopt;
     }
 

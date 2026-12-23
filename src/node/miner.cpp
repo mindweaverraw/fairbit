@@ -43,6 +43,7 @@
 
 #include <algorithm>
 #include <compare>
+#include <limits>
 #include <condition_variable>
 #include <cstddef>
 #include <functional>
@@ -449,6 +450,15 @@ std::unique_ptr<CBlockTemplate> WaitAndCreateNewBlock(ChainstateManager& chainma
                                                       const BlockCreateOptions& create_options,
                                                       bool& interrupt_wait)
 {
+    // Validate the fee threshold against the selected chain. The maximum
+    // CAmount value is the decoupled "disabled" sentinel and is always valid.
+    const CAmount max_money{chainman.GetConsensus().GetMonetaryRules().max_money};
+    constexpr CAmount disabled_threshold{std::numeric_limits<CAmount>::max()};
+    if (wait_options.fee_threshold != disabled_threshold &&
+        (wait_options.fee_threshold < 0 || wait_options.fee_threshold > max_money)) {
+        return nullptr;
+    }
+
     // Delay calculating the current template fees, just in case a new block
     // comes in before the next tick.
     CAmount current_fees = -1;
@@ -503,7 +513,7 @@ std::unique_ptr<CBlockTemplate> WaitAndCreateNewBlock(ChainstateManager& chainma
          *
          * We'll also create a new template if the tip changed during this iteration.
          */
-        if (wait_options.fee_threshold < MAX_MONEY || tip_changed) {
+        if (wait_options.fee_threshold < std::numeric_limits<CAmount>::max() || tip_changed) {
             auto new_tmpl{BlockAssembler{
                 chainman.ActiveChainstate(),
                 mempool,
@@ -520,8 +530,8 @@ std::unique_ptr<CBlockTemplate> WaitAndCreateNewBlock(ChainstateManager& chainma
 
             // Check if fees increased enough to return the new template
             const CAmount new_fees = std::accumulate(new_tmpl->vTxFees.begin(), new_tmpl->vTxFees.end(), CAmount{0});
-            Assume(wait_options.fee_threshold != MAX_MONEY);
-            if (new_fees >= current_fees + wait_options.fee_threshold) return new_tmpl;
+            Assume(wait_options.fee_threshold != std::numeric_limits<CAmount>::max());
+            if (new_fees >= current_fees && new_fees - current_fees >= wait_options.fee_threshold) return new_tmpl;
         }
 
         now = NodeClock::now();

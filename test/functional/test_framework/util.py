@@ -526,7 +526,9 @@ def write_config(config_path, *, n, chain, extra_config="", disable_autoconnect=
         chain_name_conf_arg = chain
         chain_name_conf_section = chain
     with open(config_path, 'w') as f:
-        if chain_name_conf_arg:
+        if chain in ('fairbit-testnet', 'fairbit-regtest'):
+            f.write("chain={}\n".format(chain))
+        elif chain_name_conf_arg:
             f.write("{}=1\n".format(chain_name_conf_arg))
         if chain_name_conf_section:
             f.write("[{}]\n".format(chain_name_conf_section))

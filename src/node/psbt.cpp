@@ -4,6 +4,7 @@
 
 #include <coins.h>
 #include <consensus/amount.h>
+#include <consensus/monetary.h>
 #include <consensus/tx_verify.h>
 #include <node/psbt.h>
 #include <policy/policy.h>
@@ -13,7 +14,7 @@
 #include <numeric>
 
 namespace node {
-PSBTAnalysis AnalyzePSBT(PartiallySignedTransaction psbtx)
+PSBTAnalysis AnalyzePSBT(PartiallySignedTransaction psbtx, const Consensus::MonetaryRules& money)
 {
     // Go through each input and build status
     PSBTAnalysis result;
@@ -44,7 +45,7 @@ PSBTAnalysis AnalyzePSBT(PartiallySignedTransaction psbtx)
         // Check for a UTXO
         CTxOut utxo;
         if (input.GetUTXO(utxo)) {
-            if (!MoneyRange(utxo.nValue) || !MoneyRange(in_amt + utxo.nValue)) {
+            if (!money.MoneyRange(utxo.nValue) || !money.MoneyRange(in_amt + utxo.nValue)) {
                 result.SetInvalid(strprintf("PSBT is not valid. Input %u has invalid value", i));
                 return result;
             }
@@ -72,7 +73,7 @@ PSBTAnalysis AnalyzePSBT(PartiallySignedTransaction psbtx)
 
             // Figure out what is missing
             SignatureData outdata;
-            const auto sign_result = SignPSBTInput(DUMMY_SIGNING_PROVIDER, psbtx, i, &txdata, /*options*/{}, &outdata);
+            const auto sign_result = SignPSBTInput(DUMMY_SIGNING_PROVIDER, psbtx, i, &txdata, {.max_money = money.max_money}, &outdata);
             bool complete = sign_result.has_value();
 
             // Things are missing
@@ -107,14 +108,14 @@ PSBTAnalysis AnalyzePSBT(PartiallySignedTransaction psbtx)
     if (calc_fee) {
         // Get the output amount
         CAmount out_amt = std::accumulate(psbtx.outputs.begin(), psbtx.outputs.end(), CAmount(0),
-            [](CAmount a, const PSBTOutput& b) {
-                if (!MoneyRange(a) || !MoneyRange(b.amount) || !MoneyRange(a + b.amount)) {
+            [&money](CAmount a, const PSBTOutput& b) {
+                if (!money.MoneyRange(a) || !money.MoneyRange(b.amount) || !money.MoneyRange(a + b.amount)) {
                     return CAmount(-1);
                 }
                 return a += b.amount;
             }
         );
-        if (!MoneyRange(out_amt)) {
+        if (!money.MoneyRange(out_amt)) {
             result.SetInvalid("PSBT is not valid. Output amount invalid");
             return result;
         }
@@ -131,7 +132,7 @@ PSBTAnalysis AnalyzePSBT(PartiallySignedTransaction psbtx)
             PSBTInput& input = psbtx.inputs[i];
             Coin newcoin;
 
-            const auto sign_result = SignPSBTInput(DUMMY_SIGNING_PROVIDER, psbtx, i, nullptr, /*options=*/{});
+            const auto sign_result = SignPSBTInput(DUMMY_SIGNING_PROVIDER, psbtx, i, nullptr, {.max_money = money.max_money});
             if (!sign_result.has_value() || !input.GetUTXO(newcoin.out)) {
                 success = false;
                 break;

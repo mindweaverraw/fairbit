@@ -16,7 +16,7 @@
 #include <utility>
 #include <vector>
 
-bool CheckTransaction(const CTransaction& tx, TxValidationState& state)
+bool CheckTransaction(const CTransaction& tx, TxValidationState& state, const Consensus::MonetaryRules& money)
 {
     // Basic checks that don't depend on any context
     if (tx.vin.empty())
@@ -34,11 +34,11 @@ bool CheckTransaction(const CTransaction& tx, TxValidationState& state)
     {
         if (txout.nValue < 0)
             return state.Invalid(TxValidationResult::TX_CONSENSUS, "bad-txns-vout-negative");
-        if (txout.nValue > MAX_MONEY)
+        if (txout.nValue > money.max_money)
             return state.Invalid(TxValidationResult::TX_CONSENSUS, "bad-txns-vout-toolarge");
-        nValueOut += txout.nValue;
-        if (!MoneyRange(nValueOut))
+        if (nValueOut > money.max_money - txout.nValue)
             return state.Invalid(TxValidationResult::TX_CONSENSUS, "bad-txns-txouttotal-toolarge");
+        nValueOut += txout.nValue;
     }
 
     // Check for duplicate inputs (see CVE-2018-17144)

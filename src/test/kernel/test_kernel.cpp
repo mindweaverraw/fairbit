@@ -676,6 +676,9 @@ BOOST_AUTO_TEST_CASE(btck_chainparams_tests)
     ChainParams params_signet{ChainType::SIGNET};
     ChainParams params_signet_challenge{hex_string_to_byte_vec("51")};
     CheckHandle(params_signet, params_signet_challenge);
+    ChainParams params_fairbit_testnet{ChainType::FAIRBIT_TESTNET};
+    ChainParams params_fairbit_regtest{ChainType::FAIRBIT_REGTEST};
+    CheckHandle(params_fairbit_testnet, params_fairbit_regtest);
 }
 
 BOOST_AUTO_TEST_CASE(btck_context_tests)
@@ -1352,6 +1355,33 @@ BOOST_AUTO_TEST_CASE(btck_transaction_check_tests)
 
     // No outputs (BADTX from tx_invalid.json)
     expect_invalid(no_outputs_tx_hex);
+
+    {
+        // Explicit consensus-parameter entry point preserves Bitcoin behavior.
+        ChainParams mainnet_params{ChainType::MAINNET};
+        const auto consensus_params = mainnet_params.GetConsensusParams();
+        Transaction valid_tx{hex_string_to_byte_vec(valid_tx_hex)};
+        Transaction invalid_tx{hex_string_to_byte_vec(no_outputs_tx_hex)};
+        TxValidationState state;
+        BOOST_CHECK(CheckTransaction(valid_tx, consensus_params, state));
+        BOOST_CHECK(state.GetValidationMode() == ValidationMode::VALID);
+        BOOST_CHECK(!CheckTransaction(invalid_tx, consensus_params, state));
+        BOOST_CHECK(state.GetValidationMode() == ValidationMode::INVALID);
+
+        // The same MAX_MONEY + 1 output is rejected by Bitcoin consensus
+        // parameters and accepted by Fairbit consensus parameters.
+        Transaction over_btc_limit{hex_string_to_byte_vec(
+            "01000000010001000000000000000000000000000000000000000000000000000000000000"
+            "000000006e493046022100e1eadba00d9296c743cb6ecc703fd9ddc9b3cd12906176a226ae"
+            "4c18d6b00796022100a71aef7d2874deff681ba6080f1b278bac7bb99c61b08a85f4311970"
+            "ffe7f63f012321030c0588dc44d92bdcbf8e72093466766fdc265ead8db64517b0c542275b"
+            "70fffbacffffffff010140075af0750700015100000000")};
+        BOOST_CHECK(!CheckTransaction(over_btc_limit, consensus_params, state));
+        ChainParams fairbit_testnet{ChainType::FAIRBIT_TESTNET};
+        const auto fairbit_consensus_params = fairbit_testnet.GetConsensusParams();
+        BOOST_CHECK(CheckTransaction(over_btc_limit, fairbit_consensus_params, state));
+        BOOST_CHECK(state.GetValidationMode() == ValidationMode::VALID);
+    }
 
     {
         Transaction valid_tx{hex_string_to_byte_vec(valid_tx_hex)};

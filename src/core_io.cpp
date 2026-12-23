@@ -522,7 +522,8 @@ void TxToUniv(const CTransaction& tx, const uint256& block_hash, UniValue& entry
 
     if (have_undo) {
         const CAmount fee = amt_total_in - amt_total_out;
-        CHECK_NONFATAL(MoneyRange(fee));
+        // Display-only sanity check: no chain consensus limit is available here.
+        CHECK_NONFATAL(fee >= 0);
         entry.pushKV("fee", ValueFromAmount(fee));
     }
 

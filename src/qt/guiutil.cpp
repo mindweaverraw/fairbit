@@ -121,11 +121,22 @@ static std::string DummyAddress(const CChainParams &params)
     case ChainType::REGTEST:
         addr = "bcrt1p35yvjel7srp783ztf8v6jdra7dhfzk5jaun8xz2qp6ws7z80n4tqsr2427";
         break;
+    case ChainType::FAIRBIT_TESTNET:
+        addr = "tfbt1p35yvjel7srp783ztf8v6jdra7dhfzk5jaun8xz2qp6ws7z80n4tqa6qnlg";
+        break;
+    case ChainType::FAIRBIT_REGTEST:
+        addr = "rfbt1p35yvjel7srp783ztf8v6jdra7dhfzk5jaun8xz2qp6ws7z80n4tqsr2427";
+        break;
     } // no default case, so the compiler can warn about missing cases
     assert(!addr.empty());
 
     if (Assume(!IsValidDestinationString(addr))) return addr;
     return {};
+}
+
+static bool IsFairbitChain(ChainType chain)
+{
+    return chain == ChainType::FAIRBIT_TESTNET || chain == ChainType::FAIRBIT_REGTEST;
 }
 
 void setupAddressWidget(QValidatedLineEdit *widget, QWidget *parent)
@@ -135,8 +146,11 @@ void setupAddressWidget(QValidatedLineEdit *widget, QWidget *parent)
     widget->setFont(fixedPitchFont());
     // We don't want translators to use own addresses in translations
     // and this is the only place, where this address is supplied.
-    widget->setPlaceholderText(QObject::tr("Enter a Bitcoin address (e.g. %1)").arg(
-        QString::fromStdString(DummyAddress(Params()))));
+    const CChainParams& params{Params()};
+    const QString placeholder{IsFairbitChain(params.GetChainType())
+        ? QObject::tr("Enter a Fairbit address (e.g. %1)").arg(QString::fromStdString(DummyAddress(params)))
+        : QObject::tr("Enter a Bitcoin address (e.g. %1)").arg(QString::fromStdString(DummyAddress(params)))};
+    widget->setPlaceholderText(placeholder);
     widget->setValidator(new BitcoinAddressEntryValidator(parent));
     widget->setCheckValidator(new BitcoinAddressCheckValidator(parent));
 }
@@ -516,6 +530,8 @@ fs::path static StartupShortcutPath()
         return GetSpecialFolderPath(CSIDL_STARTUP) / "Bitcoin.lnk";
     if (chain == ChainType::TESTNET) // Remove this special case when testnet CBaseChainParams::DataDir() is incremented to "testnet4"
         return GetSpecialFolderPath(CSIDL_STARTUP) / "Bitcoin (testnet).lnk";
+    if (IsFairbitChain(chain))
+        return GetSpecialFolderPath(CSIDL_STARTUP) / fs::u8path(strprintf("Fairbit (%s).lnk", ChainTypeToString(chain)));
     return GetSpecialFolderPath(CSIDL_STARTUP) / fs::u8path(strprintf("Bitcoin (%s).lnk", ChainTypeToString(chain)));
 }
 
@@ -597,6 +613,8 @@ fs::path static GetAutostartFilePath()
     ChainType chain = gArgs.GetChainType();
     if (chain == ChainType::MAIN)
         return GetAutostartDir() / "bitcoin.desktop";
+    if (IsFairbitChain(chain))
+        return GetAutostartDir() / fs::u8path(strprintf("fairbit-%s.desktop", ChainTypeToString(chain)));
     return GetAutostartDir() / fs::u8path(strprintf("bitcoin-%s.desktop", ChainTypeToString(chain)));
 }
 
@@ -643,6 +661,8 @@ bool SetStartOnSystemStartup(bool fAutoStart)
         optionFile << "Type=Application\n";
         if (chain == ChainType::MAIN)
             optionFile << "Name=Bitcoin\n";
+        else if (IsFairbitChain(chain))
+            optionFile << strprintf("Name=Fairbit (%s)\n", ChainTypeToString(chain));
         else
             optionFile << strprintf("Name=Bitcoin (%s)\n", ChainTypeToString(chain));
         optionFile << "Exec=" << pszExePath << strprintf(" -min -chain=%s\n", ChainTypeToString(chain));

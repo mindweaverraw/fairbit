@@ -685,6 +685,200 @@ public:
     }
 };
 
+/**
+ * Fairbit test network: isolated development network with provisional identity
+ * and monetary parameters. Not production mainnet.
+ */
+class FairbitTestNetParams : public CChainParams {
+public:
+    FairbitTestNetParams(const TestNetOptions& opts) {
+        m_chain_type = ChainType::FAIRBIT_TESTNET;
+        consensus.signet_blocks = false;
+        consensus.signet_challenge.clear();
+        consensus.nSubsidyHalvingInterval = 210'000;
+        consensus.nMaxMoney = 210'000'000 * COIN;
+        consensus.nInitialSubsidy = 500 * COIN;
+        consensus.subsidy_schedule = Consensus::SubsidySchedule::FAIRBIT_ELIGIBLE_BLOCKS;
+        assert(consensus.GetMonetaryRules().IsValid());
+        consensus.BIP34Height = 1;
+        consensus.BIP34Hash = uint256{};
+        consensus.BIP65Height = 1;
+        consensus.BIP66Height = 1;
+        consensus.CSVHeight = 1;
+        consensus.SegwitHeight = 1;
+        consensus.MinBIP9WarningHeight = 0;
+        consensus.powLimit = uint256{"000001ffff000000000000000000000000000000000000000000000000000000"};
+        consensus.nPowTargetTimespan = 14 * 24 * 60 * 60; // two weeks
+        consensus.nPowTargetSpacing = 10 * 60;
+        consensus.fPowAllowMinDifficultyBlocks = true;
+        consensus.enforce_BIP94 = false;
+        consensus.fPowNoRetargeting = false;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nStartTime = Consensus::BIP9Deployment::NEVER_ACTIVE;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].min_activation_height = 0;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 1512; // 75%
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 2016;
+
+        ApplyDeploymentOptions(opts.dep_opts);
+
+        consensus.nMinimumChainWork = uint256{};
+        consensus.defaultAssumeValid = uint256{};
+
+        // Provisional Fairbit testnet magic: ASCII "FBT" plus version byte 0x02.
+        pchMessageStart[0] = 0x46;
+        pchMessageStart[1] = 0x42;
+        pchMessageStart[2] = 0x54;
+        pchMessageStart[3] = 0x02;
+        nDefaultPort = 19377;
+        nPruneAfterHeight = 1000;
+        m_assumed_blockchain_size = 0;
+        m_assumed_chain_state_size = 0;
+
+        const char* fairbit_testnet_genesis_msg = "Fairbit testnet genesis 2026-01-01";
+        const std::string fairbit_testnet_output_msg = "Fairbit testnet genesis: no premine";
+        const CScript fairbit_testnet_genesis_script = CScript() << OP_RETURN << std::vector<unsigned char>(fairbit_testnet_output_msg.begin(), fairbit_testnet_output_msg.end());
+        genesis = CreateGenesisBlock(fairbit_testnet_genesis_msg,
+                fairbit_testnet_genesis_script,
+                1767225600,
+                253876,
+                0x1e01ffff,
+                1,
+                0);
+        consensus.hashGenesisBlock = genesis.GetHash();
+        assert(consensus.hashGenesisBlock == uint256{"00000130f4f65445640202435c1544e48d76d804fcf426b30c43a5b3743ec383"});
+        assert(genesis.hashMerkleRoot == uint256{"f836d1031998d283142ac9c896a60ead516f7ca198a8ea1d1512a005d4074372"});
+
+        vFixedSeeds.clear();
+        vSeeds.clear();
+
+        base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,90);
+        base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1,124);
+        base58Prefixes[SECRET_KEY] = std::vector<unsigned char>(1,155);
+        base58Prefixes[EXT_PUBLIC_KEY] = {0x04, 0x46, 0x42, 0x56};
+        base58Prefixes[EXT_SECRET_KEY] = {0x04, 0x46, 0x42, 0x57};
+
+        bech32_hrp = "tfbt";
+
+        fDefaultConsistencyChecks = false;
+        m_is_mockable_chain = false;
+
+        chainTxData = ChainTxData{
+            .nTime = 0,
+            .tx_count = 0,
+            .dTxRate = 0,
+        };
+
+        m_headers_sync_params = HeadersSyncParams{
+            .commitment_period = 275,
+            .redownload_buffer_size = 7017,
+        };
+    }
+};
+
+/**
+ * Fairbit regression test network: isolated local development network with
+ * provisional Fairbit identity and monetary parameters. Not production mainnet.
+ */
+class FairbitRegTestParams : public CChainParams
+{
+public:
+    explicit FairbitRegTestParams(const RegTestOptions& opts)
+    {
+        m_chain_type = ChainType::FAIRBIT_REGTEST;
+        consensus.signet_blocks = false;
+        consensus.signet_challenge.clear();
+        consensus.nSubsidyHalvingInterval = 210'000;
+        consensus.nMaxMoney = 210'000'000 * COIN;
+        consensus.nInitialSubsidy = 500 * COIN;
+        consensus.subsidy_schedule = Consensus::SubsidySchedule::FAIRBIT_ELIGIBLE_BLOCKS;
+        assert(consensus.GetMonetaryRules().IsValid());
+        consensus.BIP34Height = 1;
+        consensus.BIP34Hash = uint256{};
+        consensus.BIP65Height = 1;
+        consensus.BIP66Height = 1;
+        consensus.CSVHeight = 1;
+        consensus.SegwitHeight = 0;
+        consensus.MinBIP9WarningHeight = 0;
+        consensus.powLimit = uint256{"7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"};
+        consensus.nPowTargetTimespan = 24 * 60 * 60; // one day
+        consensus.nPowTargetSpacing = 10 * 60;
+        consensus.fPowAllowMinDifficultyBlocks = true;
+        consensus.enforce_BIP94 = opts.enforce_bip94;
+        consensus.fPowNoRetargeting = true;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].bit = 28;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nStartTime = 0;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].min_activation_height = 0;
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].threshold = 108; // 75%
+        consensus.vDeployments[Consensus::DEPLOYMENT_TESTDUMMY].period = 144;
+
+        ApplyDeploymentOptions(opts.dep_opts);
+
+        consensus.nMinimumChainWork = uint256{};
+        consensus.defaultAssumeValid = uint256{};
+
+        // Provisional Fairbit regtest magic: ASCII "FBT" plus version byte 0x03.
+        pchMessageStart[0] = 0x46;
+        pchMessageStart[1] = 0x42;
+        pchMessageStart[2] = 0x54;
+        pchMessageStart[3] = 0x03;
+        nDefaultPort = 19444;
+        nPruneAfterHeight = opts.fastprune ? 100 : 1000;
+        m_assumed_blockchain_size = 0;
+        m_assumed_chain_state_size = 0;
+
+        const char* fairbit_regtest_genesis_msg = "Fairbit regtest genesis 2026-01-01";
+        const std::string fairbit_regtest_output_msg = "Fairbit regtest genesis: no premine";
+        const CScript fairbit_regtest_genesis_script = CScript() << OP_RETURN << std::vector<unsigned char>(fairbit_regtest_output_msg.begin(), fairbit_regtest_output_msg.end());
+        genesis = CreateGenesisBlock(fairbit_regtest_genesis_msg,
+                fairbit_regtest_genesis_script,
+                1767225660,
+                0,
+                0x207fffff,
+                1,
+                0);
+        consensus.hashGenesisBlock = genesis.GetHash();
+        assert(consensus.hashGenesisBlock == uint256{"249829b004df19e9e9c404b1afe8d6e8e62448536e6e41921553d11afce0c4ba"});
+        assert(genesis.hashMerkleRoot == uint256{"bf6b804baa36a285ebc0e1f00b9538ba17b27b98dd1d2817f14efd8d1f9fc609"});
+
+        vFixedSeeds.clear();
+        vSeeds.clear();
+
+        base58Prefixes[PUBKEY_ADDRESS] = std::vector<unsigned char>(1,91);
+        base58Prefixes[SCRIPT_ADDRESS] = std::vector<unsigned char>(1,125);
+        base58Prefixes[SECRET_KEY] = std::vector<unsigned char>(1,156);
+        base58Prefixes[EXT_PUBLIC_KEY] = {0x04, 0x46, 0x42, 0x58};
+        base58Prefixes[EXT_SECRET_KEY] = {0x04, 0x46, 0x42, 0x59};
+
+        bech32_hrp = "rfbt";
+
+        fDefaultConsistencyChecks = true;
+        m_is_mockable_chain = true;
+
+        chainTxData = ChainTxData{
+            .nTime = 0,
+            .tx_count = 0,
+            .dTxRate = 0.001,
+        };
+
+        m_headers_sync_params = HeadersSyncParams{
+            .commitment_period = 275,
+            .redownload_buffer_size = 7017,
+        };
+    }
+};
+
+std::unique_ptr<const CChainParams> CChainParams::FairbitTestNet(const TestNetOptions& options)
+{
+    return std::make_unique<const FairbitTestNetParams>(options);
+}
+
+std::unique_ptr<const CChainParams> CChainParams::FairbitRegTest(const RegTestOptions& options)
+{
+    return std::make_unique<const FairbitRegTestParams>(options);
+}
+
 std::unique_ptr<const CChainParams> CChainParams::SigNet(const SigNetOptions& options)
 {
     return std::make_unique<const SigNetParams>(options);
@@ -728,6 +922,8 @@ std::optional<ChainType> GetNetworkForMagic(const MessageStartChars& message)
     const auto testnet4_msg = CChainParams::TestNet4()->MessageStart();
     const auto regtest_msg = CChainParams::RegTest()->MessageStart();
     const auto signet_msg = CChainParams::SigNet()->MessageStart();
+    const auto fairbit_testnet_msg = CChainParams::FairbitTestNet()->MessageStart();
+    const auto fairbit_regtest_msg = CChainParams::FairbitRegTest()->MessageStart();
 
     if (std::ranges::equal(message, mainnet_msg)) {
         return ChainType::MAIN;
@@ -739,6 +935,10 @@ std::optional<ChainType> GetNetworkForMagic(const MessageStartChars& message)
         return ChainType::REGTEST;
     } else if (std::ranges::equal(message, signet_msg)) {
         return ChainType::SIGNET;
+    } else if (std::ranges::equal(message, fairbit_testnet_msg)) {
+        return ChainType::FAIRBIT_TESTNET;
+    } else if (std::ranges::equal(message, fairbit_regtest_msg)) {
+        return ChainType::FAIRBIT_REGTEST;
     }
     return std::nullopt;
 }

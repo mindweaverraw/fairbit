@@ -48,7 +48,7 @@ FUZZ_TARGET(psbt)
     VectorWriter{roundtrip_ser, 0, psbt_roundtrip};
     Assert(psbt_ser == roundtrip_ser);
 
-    const PSBTAnalysis analysis = AnalyzePSBT(psbt);
+    const PSBTAnalysis analysis = AnalyzePSBT(psbt, Consensus::BitcoinMonetaryRules());
     (void)PSBTRoleName(analysis.next);
     for (const PSBTInputAnalysis& input_analysis : analysis.inputs) {
         (void)PSBTRoleName(input_analysis.next);

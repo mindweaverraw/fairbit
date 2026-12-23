@@ -50,6 +50,10 @@ std::unique_ptr<CBaseChainParams> CreateBaseChainParams(const ChainType chain)
         return std::make_unique<CBaseChainParams>("signet", 38332);
     case ChainType::REGTEST:
         return std::make_unique<CBaseChainParams>("regtest", 18443);
+    case ChainType::FAIRBIT_TESTNET:
+        return std::make_unique<CBaseChainParams>("fairbit-testnet", 19376);
+    case ChainType::FAIRBIT_REGTEST:
+        return std::make_unique<CBaseChainParams>("fairbit-regtest", 19443);
     }
     assert(false);
 }

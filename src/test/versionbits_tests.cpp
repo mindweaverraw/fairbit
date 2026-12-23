@@ -446,7 +446,7 @@ BOOST_FIXTURE_TEST_CASE(versionbits_computeblockversion, BlockVersionTest)
 
     // check that any deployment on any chain can conceivably reach both
     // ACTIVE and FAILED states in roughly the way we expect
-    for (const auto& chain_type: {ChainType::MAIN, ChainType::TESTNET, ChainType::TESTNET4, ChainType::SIGNET, ChainType::REGTEST}) {
+    for (const auto& chain_type: {ChainType::MAIN, ChainType::TESTNET, ChainType::TESTNET4, ChainType::SIGNET, ChainType::REGTEST, ChainType::FAIRBIT_TESTNET, ChainType::FAIRBIT_REGTEST}) {
         const auto chainParams = CreateChainParams(*m_node.args, chain_type);
         uint32_t chain_all_vbits{0};
         for (int i = 0; i < (int)Consensus::MAX_VERSION_BITS_DEPLOYMENTS; ++i) {
@@ -462,7 +462,7 @@ BOOST_FIXTURE_TEST_CASE(versionbits_computeblockversion, BlockVersionTest)
             chain_all_vbits |= dep_mask;
             BOOST_CHECK(0 <= dep_info.bit);
             BOOST_CHECK(dep_info.bit < VERSIONBITS_MAX_NUM_BITS);
-            if (chain_type != ChainType::REGTEST) {
+            if (chain_type != ChainType::REGTEST && chain_type != ChainType::FAIRBIT_REGTEST) {
                 if (dep == Consensus::DEPLOYMENT_TESTDUMMY) {
                     BOOST_CHECK_EQUAL(dep_info.nStartTime, Consensus::BIP9Deployment::NEVER_ACTIVE);
                     BOOST_CHECK_EQUAL(dep_info.nTimeout, Consensus::BIP9Deployment::NO_TIMEOUT);

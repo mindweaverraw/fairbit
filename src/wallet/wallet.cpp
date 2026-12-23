@@ -1733,11 +1733,12 @@ bool CWallet::IsFromMe(const CTransaction& tx) const
 
 CAmount CWallet::GetDebit(const CTransaction& tx) const
 {
+    const auto money{chain().getMonetaryRules()};
     CAmount nDebit = 0;
     for (const CTxIn& txin : tx.vin)
     {
         nDebit += GetDebit(txin);
-        if (!MoneyRange(nDebit))
+        if (!money.MoneyRange(nDebit))
             throw std::runtime_error(std::string(__func__) + ": value out of range");
     }
     return nDebit;
@@ -2216,7 +2217,7 @@ bool CWallet::SignTransaction(CMutableTransaction& tx, const std::map<COutPoint,
     for (ScriptPubKeyMan* spk_man : GetAllScriptPubKeyMans()) {
         // spk_man->SignTransaction will return true if the transaction is complete,
         // so we can exit early and return true if that happens
-        if (spk_man->SignTransaction(tx, coins, sighash, input_errors)) {
+        if (spk_man->SignTransaction(tx, coins, sighash, input_errors, chain().getMonetaryRules().max_money)) {
             return true;
         }
     }
@@ -2259,7 +2260,9 @@ std::optional<PSBTError> CWallet::FillPSBT(PartiallySignedTransaction& psbtx, co
     // Fill in information from ScriptPubKeyMans
     for (ScriptPubKeyMan* spk_man : GetAllScriptPubKeyMans()) {
         int n_signed_this_spkm = 0;
-        const auto error{spk_man->FillPSBT(psbtx, txdata, options, &n_signed_this_spkm)};
+        common::PSBTFillOptions wallet_options{options};
+        wallet_options.max_money = chain().getMonetaryRules().max_money;
+        const auto error{spk_man->FillPSBT(psbtx, txdata, wallet_options, &n_signed_this_spkm)};
         if (error) {
             return error;
         }
@@ -3008,6 +3011,9 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
 {
     interfaces::Chain* chain = context.chain;
     const ArgsManager& args = *Assert(context.args);
+    // A missing chain context keeps Bitcoin's legacy limit; Fairbit rules are
+    // used only when the wallet is connected to the selected chain.
+    const CAmount max_money{chain ? chain->getMonetaryRules().max_money : MAX_MONEY};
 
     if (!args.GetArg("-addresstype", "").empty()) {
         std::optional<OutputType> parsed = ParseOutputType(args.GetArg("-addresstype", ""));
@@ -3028,7 +3034,7 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
     }
 
     if (const auto arg{args.GetArg("-mintxfee")}) {
-        std::optional<CAmount> min_tx_fee = ParseMoney(*arg);
+        std::optional<CAmount> min_tx_fee = ParseMoney(*arg, max_money);
         if (!min_tx_fee) {
             error = AmountErrMsg("mintxfee", *arg);
             return false;
@@ -3044,7 +3050,7 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
         const std::string& max_aps_fee{*arg};
         if (max_aps_fee == "-1") {
             wallet->m_max_aps_fee = -1;
-        } else if (std::optional<CAmount> max_fee = ParseMoney(max_aps_fee)) {
+        } else if (std::optional<CAmount> max_fee = ParseMoney(max_aps_fee, max_money)) {
             if (max_fee.value() > HIGH_APS_FEE) {
                 warnings.push_back(AmountHighWarn("-maxapsfee") + Untranslated(" ") +
                                   _("This is the maximum transaction fee you pay (in addition to the normal fee) to prioritize partial spend avoidance over regular coin selection."));
@@ -3057,7 +3063,7 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
     }
 
     if (const auto arg{args.GetArg("-fallbackfee")}) {
-        std::optional<CAmount> fallback_fee = ParseMoney(*arg);
+        std::optional<CAmount> fallback_fee = ParseMoney(*arg, max_money);
         if (!fallback_fee) {
             error = strprintf(_("Invalid amount for %s=<amount>: '%s'"), "-fallbackfee", *arg);
             return false;
@@ -3072,7 +3078,7 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
     wallet->m_allow_fallback_fee = wallet->m_fallback_fee.GetFeePerK() != 0;
 
     if (const auto arg{args.GetArg("-discardfee")}) {
-        std::optional<CAmount> discard_fee = ParseMoney(*arg);
+        std::optional<CAmount> discard_fee = ParseMoney(*arg, max_money);
         if (!discard_fee) {
             error = strprintf(_("Invalid amount for %s=<amount>: '%s'"), "-discardfee", *arg);
             return false;
@@ -3084,7 +3090,7 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
     }
 
     if (const auto arg{args.GetArg("-maxtxfee")}) {
-        std::optional<CAmount> max_fee = ParseMoney(*arg);
+        std::optional<CAmount> max_fee = ParseMoney(*arg, max_money);
         if (!max_fee) {
             error = AmountErrMsg("maxtxfee", *arg);
             return false;
@@ -3102,7 +3108,7 @@ bool CWallet::LoadWalletArgs(std::shared_ptr<CWallet> wallet, const WalletContex
     }
 
     if (const auto arg{args.GetArg("-consolidatefeerate")}) {
-        if (std::optional<CAmount> consolidate_feerate = ParseMoney(*arg)) {
+        if (std::optional<CAmount> consolidate_feerate = ParseMoney(*arg, max_money)) {
             wallet->m_consolidate_feerate = CFeeRate(*consolidate_feerate);
         } else {
             error = AmountErrMsg("consolidatefeerate", *arg);

@@ -12,9 +12,11 @@
  * belongs in tx_verify.h/cpp instead.
  */
 
+#include <consensus/monetary.h>
+
 class CTransaction;
 class TxValidationState;
 
-bool CheckTransaction(const CTransaction& tx, TxValidationState& state);
+bool CheckTransaction(const CTransaction& tx, TxValidationState& state, const Consensus::MonetaryRules& money);
 
 #endif // BITCOIN_CONSENSUS_TX_CHECK_H

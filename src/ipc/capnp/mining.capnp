@@ -13,6 +13,8 @@ $Proxy.include("interfaces/mining.h");
 $Proxy.includeTypes("ipc/capnp/mining-types.h");
 
 const maxMoney :Int64 = 2100000000000000;
+# Decoupled "disabled" sentinel matching node::BlockWaitOptions' default.
+const maxFeeThreshold :Int64 = 9223372036854775807;
 const maxDouble :Float64 = 1.7976931348623157e308;
 const defaultBlockReservedWeight :UInt32 = 8000;
 const defaultCoinbaseOutputMaxAdditionalSigops :UInt32 = 400;
@@ -54,7 +56,7 @@ struct BlockCreateOptions $Proxy.wrap("node::BlockCreateOptions") {
 
 struct BlockWaitOptions $Proxy.wrap("node::BlockWaitOptions") {
     timeout @0 : Float64 = .maxDouble $Proxy.name("timeout");
-    feeThreshold @1 : Int64 = .maxMoney $Proxy.name("fee_threshold");
+    feeThreshold @1 : Int64 = .maxFeeThreshold $Proxy.name("fee_threshold");
 }
 
 struct BlockCheckOptions $Proxy.wrap("node::BlockCheckOptions") {
